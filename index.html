@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>内容审核产品原型 · 网络视听平台实训</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --ink:#0f1a2b; --ink-2:#33415a; --muted:#6b7a90; --line:#e4e9f0; --line-2:#eef2f7;
+  --bg:#f5f7fa; --card:#fff;
+  --brand:#12294f; --brand-2:#2b5bd7; --brand-3:#4a7de0;
+  --red:#c23b3b; --red-bg:#fdf0f0; --amber:#b8791a; --amber-bg:#fdf6e9; --green:#1a7f56; --green-bg:#eef8f3;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(15,26,43,.04),0 10px 30px rgba(15,26,43,.06);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.75;letter-spacing:.1px;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:.2px}
+p{margin:0}
+button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+mark{background:#ffe9c9;color:#8a4b00;padding:0 2px;border-radius:3px;font-weight:500}
+
+/* ---------- 顶部 ---------- */
+.hero{
+  background:
+    radial-gradient(900px 320px at 12% -30%, rgba(74,125,224,.55), transparent 60%),
+    linear-gradient(120deg,#0d1e3a 0%,#12294f 45%,#183563 100%);
+  color:#fff;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 78%);
+}
+.hero-inner{
+  position:relative;z-index:1;max-width:1240px;margin:0 auto;
+  padding:34px 32px 30px;display:flex;align-items:flex-start;justify-content:space-between;gap:28px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:16px}
+.mark{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28))}
+.brand-title{font-size:27px;line-height:1.25;letter-spacing:1px}
+.brand-sub{font-size:12.5px;color:#a9c0e4;letter-spacing:1.6px;text-transform:uppercase;margin-top:4px}
+.hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.idcard{
+  border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.09);
+  backdrop-filter:blur(8px);border-radius:12px;padding:11px 18px;min-width:290px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+}
+.idcard .row1{display:flex;align-items:center;gap:10px;font-size:13px;color:#b9cbe8;letter-spacing:1px}
+.idcard .row1 b{color:#fff;font-weight:600;letter-spacing:.5px}
+.idcard .row2{display:flex;align-items:baseline;gap:8px;margin-top:5px}
+.idcard .row2 .lab{font-size:11px;color:#8fa8cd;letter-spacing:2px;flex:none}
+.idcard .row2 .names{font-size:15.5px;font-weight:500;letter-spacing:1.2px;color:#fff}
+.ghost-btn{
+  font-size:12px;color:#a9c0e4;border:1px solid rgba(255,255,255,.22);
+  padding:5px 12px;border-radius:999px;transition:.18s;
+}
+.ghost-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/* ---------- 页签 ---------- */
+.tabs{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs-inner{max-width:1240px;margin:0 auto;padding:0 32px;display:flex;gap:6px;overflow-x:auto}
+.tab{
+  position:relative;padding:15px 16px 14px;color:var(--muted);font-size:14.5px;font-weight:500;
+  white-space:nowrap;transition:color .16s;
+}
+.tab:hover{color:var(--ink-2)}
+.tab.active{color:var(--brand-2);font-weight:700}
+.tab.active::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2.5px;border-radius:2px;
+  background:linear-gradient(90deg,var(--brand-2),var(--brand-3));
+}
+.tab .num{font-size:11px;color:#a9b6c8;margin-right:6px;font-variant-numeric:tabular-nums}
+
+/* ---------- 主体 ---------- */
+main{max-width:1240px;margin:0 auto;padding:26px 32px 60px}
+.view{animation:fade .28s ease}
+.view.hidden{display:none}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.split{display:grid;grid-template-columns:344px minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 18px;border-bottom:1px solid var(--line-2);font-size:13.5px;color:var(--ink-2);font-weight:600;
+}
+.count{font-size:12px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+
+/* ---------- 样本列表 ---------- */
+.sample{
+  display:block;width:100%;text-align:left;padding:15px 18px;border-bottom:1px solid var(--line-2);
+  transition:background .14s;position:relative;
+}
+.sample:last-child{border-bottom:none}
+.sample:hover{background:#f8fafd}
+.sample.active{background:#f2f6ff}
+.sample.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand-2)}
+.sample-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sample-name{font-weight:600;font-size:14.5px;letter-spacing:.2px}
+.sample-meta{margin-top:5px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.red{background:var(--red)}.dot.amber{background:var(--amber)}.dot.green{background:var(--green)}
+
+/* ---------- 报告 ---------- */
+.report{padding:24px 28px 22px}
+.report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line-2);padding-bottom:18px}
+.report-head h2{font-size:20px;line-height:1.4}
+.report-meta{margin-top:7px;font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.verdict{
+  flex:none;display:flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;
+  font-weight:700;font-size:14px;letter-spacing:.5px;border:1px solid transparent;
+}
+.verdict.red{background:var(--red-bg);color:var(--red);border-color:#f4d5d5}
+.verdict.amber{background:var(--amber-bg);color:var(--amber);border-color:#f2e0bd}
+.verdict.green{background:var(--green-bg);color:var(--green);border-color:#cfeade}
+.verdict .dot{width:9px;height:9px}
+
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-2);border-radius:10px;overflow:hidden;margin:20px 0 4px}
+.kv-item{background:#fbfcfe;padding:12px 14px}
+.kv-item .k{font-size:11.5px;color:var(--muted);letter-spacing:1px}
+.kv-item .v{margin-top:3px;font-size:13.5px;font-weight:500}
+
+.block{margin-top:22px}
+.block h4{font-size:13.5px;letter-spacing:1.2px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.block h4::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--brand-2)}
+.source-box{
+  margin-top:11px;background:#fafbfd;border:1px solid var(--line-2);border-left:3px solid var(--brand-3);
+  border-radius:8px;padding:16px 18px;font-size:14px;line-height:2;color:var(--ink-2);
+}
+.rule-hit{
+  margin-top:11px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff;
+}
+.rule-hit + .rule-hit{margin-top:10px}
+.rule-hit-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rid{
+  font-size:11.5px;font-weight:700;letter-spacing:.8px;padding:2px 8px;border-radius:5px;
+  background:#eaf0fd;color:var(--brand-2);font-variant-numeric:tabular-nums;
+}
+.rule-hit-top .nm{font-weight:600;font-size:14px}
+.rule-basis{margin-top:8px;font-size:12.8px;color:var(--muted)}
+.rule-note{margin-top:6px;font-size:13.5px;color:var(--ink-2)}
+.advice{margin-top:9px;padding-left:0;list-style:none;counter-reset:a}
+.advice li{position:relative;padding-left:26px;margin-top:8px;font-size:13.8px;color:var(--ink-2)}
+.advice li::before{
+  counter-increment:a;content:counter(a);position:absolute;left:0;top:2px;
+  width:17px;height:17px;border-radius:50%;background:#eef2f9;color:var(--brand-2);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.report-foot{
+  margin-top:24px;padding-top:16px;border-top:1px dashed var(--line);display:flex;
+  align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);
+}
+.foot-note{display:flex;align-items:center;gap:8px}
+.tag-warn{background:#fff5e8;color:#a06514;border:1px solid #f5e0c2;padding:2px 9px;border-radius:5px;font-size:11.5px}
+.primary-btn{
+  background:linear-gradient(135deg,var(--brand-2),var(--brand-3));color:#fff;font-weight:600;
+  padding:9px 20px;border-radius:9px;font-size:13.5px;letter-spacing:.5px;
+  box-shadow:0 6px 16px rgba(43,91,215,.26);transition:.18s;
+}
+.primary-btn:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(43,91,215,.32)}
+.primary-btn:disabled{opacity:.65;transform:none;cursor:default}
+
+/* ---------- 在线试审 ---------- */
+.try-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.form-body{padding:20px 22px}
+.field-lab{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin-bottom:7px;display:block}
+textarea{
+  width:100%;min-height:168px;resize:vertical;border:1px solid var(--line);border-radius:10px;
+  padding:14px 15px;font-family:inherit;font-size:14px;line-height:1.85;color:var(--ink);
+  background:#fbfcfe;transition:.16s;outline:none;
+}
+textarea:focus{border-color:#b7c9f2;background:#fff;box-shadow:0 0 0 3px rgba(43,91,215,.09)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{
+  font-size:12.5px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);
+  color:var(--ink-2);background:#fff;transition:.16s;
+}
+.chip:hover{border-color:#c3d2f2;color:var(--brand-2)}
+.chip.on{background:#eef2ff;border-color:#c3d2f2;color:var(--brand-2);font-weight:600}
+.try-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
+.hint{font-size:12px;color:#95a2b5;line-height:1.6}
+.empty{padding:56px 24px;text-align:center;color:#a3b0c2;font-size:13.5px}
+.empty .ico{width:44px;height:44px;margin:0 auto 12px;opacity:.4}
+.loading{padding:56px 24px;text-align:center}
+.bar{width:180px;height:4px;border-radius:4px;background:#eef2f7;margin:14px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand-2),var(--brand-3));animation:load 1.05s ease forwards}
+@keyframes load{to{width:100%}}
+
+/* ---------- 规则库 ---------- */
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line-2);align-items:center}
+.search{
+  margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:6px 13px;font-size:13px;
+  font-family:inherit;outline:none;min-width:190px;background:#fbfcfe;
+}
+.search:focus{border-color:#b7c9f2;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{
+  text-align:left;padding:12px 16px;font-size:11.5px;letter-spacing:1.2px;color:var(--muted);
+  font-weight:600;background:#fafbfd;border-bottom:1px solid var(--line-2);white-space:nowrap;
+}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2);line-height:1.7}
+tbody tr:hover{background:#f8fafd}
+tbody tr:last-child td{border-bottom:none}
+td.c-id{width:74px;white-space:nowrap}
+td.c-cat{width:132px}
+td.c-basis{width:230px;font-size:12.5px;color:var(--muted)}
+.cat-pill{font-size:11.5px;padding:2px 9px;border-radius:5px;background:#f1f4f9;color:var(--ink-2);white-space:nowrap}
+
+/* ---------- 设计说明 ---------- */
+.design-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 26px}
+.card h3{font-size:16px;display:flex;align-items:center;gap:10px}
+.card h3 .idx{
+  font-size:11px;color:var(--brand-2);background:#eef2fd;border-radius:5px;
+  padding:2px 7px;letter-spacing:1px;font-weight:700;
+}
+.card p{font-size:13.8px;color:var(--ink-2);margin-top:11px;line-height:1.85}
+.flow{display:flex;flex-direction:column;gap:0;margin-top:16px}
+.flow-item{display:flex;gap:14px;padding-bottom:16px;position:relative}
+.flow-item:last-child{padding-bottom:0}
+.flow-item::before{content:"";position:absolute;left:11px;top:26px;bottom:0;width:1px;background:var(--line)}
+.flow-item:last-child::before{display:none}
+.flow-num{
+  width:23px;height:23px;border-radius:50%;flex:none;background:#eef2fd;color:var(--brand-2);
+  font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.flow-t{font-size:14px;font-weight:600}
+.flow-d{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.7}
+.layer{border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin-top:10px;background:#fbfcfe}
+.layer .lt{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.layer .lt .badge{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:#fff;background:var(--brand);border-radius:4px;padding:1px 6px}
+.layer .ld{font-size:12.8px;color:var(--muted);margin-top:4px;line-height:1.7}
+.member-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.member{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--ink-2);background:#fff}
+.limit{margin-top:14px;padding:14px 16px;background:#fdf8f2;border:1px solid #f3e3cf;border-radius:10px;font-size:13px;color:#8a5f22;line-height:1.8}
+
+/* ---------- 落款 ---------- */
+.sign{
+  margin-top:46px;background:linear-gradient(120deg,#0d1e3a,#16305a);color:#fff;border-radius:var(--radius);
+  padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  box-shadow:0 14px 40px rgba(13,30,58,.24);position:relative;overflow:hidden;
+}
+.sign::after{
+  content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(74,125,224,.4),transparent 68%);
+}
+.sign-left{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+.sign-left .mark{width:38px;height:38px}
+.sign-t{font-size:16px;font-weight:700;letter-spacing:1px}
+.sign-s{font-size:12px;color:#9db5da;letter-spacing:1.4px;margin-top:2px}
+.sign-right{display:flex;gap:34px;flex-wrap:wrap;position:relative;z-index:1}
+.sign-item .k{font-size:10.5px;color:#8fa8cd;letter-spacing:2px}
+.sign-item .v{font-size:14px;font-weight:500;margin-top:3px;letter-spacing:.8px}
+.copyright{text-align:center;font-size:12px;color:#9aa7ba;padding:22px 0 0}
+
+/* ---------- 弹窗 ---------- */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(11,20,35,.55);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:24px;
+}
+.modal-mask.on{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:430px;padding:26px 28px;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.modal h3{font-size:17px}
+.modal .sub{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.7}
+.modal label{display:block;font-size:12.5px;color:var(--ink-2);margin-top:15px;letter-spacing:.6px}
+.modal input{
+  width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;
+  font-family:inherit;font-size:14px;outline:none;background:#fbfcfe;
+}
+.modal input:focus{border-color:#b7c9f2;background:#fff}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.sec-btn{border:1px solid var(--line);border-radius:9px;padding:9px 18px;font-size:13.5px;color:var(--ink-2);background:#fff}
+.sec-btn:hover{background:#f6f8fb}
+
+@media (max-width:1000px){
+  .split,.try-grid{grid-template-columns:1fr}
+  .design-grid{grid-template-columns:1fr}
+  .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .hero-inner,main,.tabs-inner{padding-left:18px;padding-right:18px}
+  .brand-title{font-size:21px}
+  .idcard{min-width:0;width:100%}
+  .report{padding:20px 18px}
+  .kv{grid-template-columns:1fr}
+  td.c-basis{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7aa4ff"/><stop offset="1" stop-color="#3f6fe0"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 4 56 13v18c0 14.2-9.8 25.3-24 29C17.8 56.3 8 45.2 8 31V13L32 4Z" fill="url(#g1)" opacity=".95"/>
+        <path d="M32 4 56 13v18c0 14.2-9.8 25.3-24 29C17.8 56.3 8 45.2 8 31V13L32 4Z" stroke="#bcd3ff" stroke-width="1.4"/>
+        <path d="m22 31.5 7 7 13-14" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1 class="brand-title">内容审核产品原型</h1>
+        <div class="brand-sub">Content Review Prototype · 网络视听平台实训 · 任务 07</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="idcard">
+        <div class="row1">
+          <span>作品署名</span>
+          <b id="idClass">2024级 网络视听 1班</b>
+          <span style="opacity:.5">/</span>
+          <b id="idGroup">第 3 组</b>
+        </div>
+        <div class="row2">
+          <span class="lab">小组成员</span>
+          <span class="names" id="idMembers">张明 · 李静 · 王浩 · 赵敏</span>
+        </div>
+      </div>
+      <button class="ghost-btn" id="editBtn">✎ 修改署名</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab active" data-view="samples"><span class="num">01</span>样本审核</button>
+    <button class="tab" data-view="try"><span class="num">02</span>在线试审</button>
+    <button class="tab" data-view="rules"><span class="num">03</span>规则库</button>
+    <button class="tab" data-view="design"><span class="num">04</span>设计说明</button>
+  </div>
+</nav>
+
+<main>
+  <!-- 01 样本审核 -->
+  <section class="view" id="view-samples">
+    <div class="split">
+      <aside class="panel">
+        <div class="panel-head"><span>待审样本</span><span class="count">6 份 · 正例／边界／违规</span></div>
+        <div id="sampleList"></div>
+      </aside>
+      <div class="panel" id="reportPanel"></div>
+    </div>
+  </section>
+
+  <!-- 02 在线试审 -->
+  <section class="view hidden" id="view-try">
+    <div class="try-grid">
+      <div class="panel">
+        <div class="panel-head"><span>输入待审内容</span><span class="count">文字实时判定</span></div>
+        <div class="form-body">
+          <label class="field-lab">待审文本（文案 / 标题 / 口播稿）</label>
+          <textarea id="tryText" placeholder="把要审核的文案粘贴到这里，例如：&#10;这款苹果是全网最低价，史上最好吃，点赞关注转发抽 10 人送一箱。"></textarea>
+          <div class="chips">
+            <button class="chip on" data-demo="0">示例：极限词</button>
+            <button class="chip" data-demo="1">示例：诱导互动</button>
+            <button class="chip" data-demo="2">示例：合规文案</button>
+            <button class="chip" data-demo="3">示例：未成年人</button>
+          </div>
+          <div class="try-actions">
+            <span class="hint">演示版采用关键词匹配，会误判——这正是需要语义模型的理由。</span>
+            <button class="primary-btn" id="runBtn">开始审核</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" id="tryResult">
+        <div class="empty">
+          <svg class="ico" viewBox="0 0 48 48" fill="none"><rect x="8" y="10" width="32" height="28" rx="4" stroke="#a3b0c2" stroke-width="2"/><path d="M16 20h16M16 27h10" stroke="#a3b0c2" stroke-width="2" stroke-linecap="round"/></svg>
+          <div>左侧输入内容后，点击「开始审核」查看判定结果</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 规则库 -->
+  <section class="view hidden" id="view-rules">
+    <div class="panel">
+      <div class="panel-head"><span>审核规则库</span><span class="count" id="ruleCount">共 30 条</span></div>
+      <div class="filters" id="filters">
+        <input class="search" id="ruleSearch" placeholder="搜索规则编号或关键词…">
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>编号</th><th>类别</th><th>规则要点</th><th>依据来源</th></tr></thead>
+          <tbody id="ruleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 设计说明 -->
+  <section class="view hidden" id="view-design">
+    <div class="design-grid">
+      <div class="card">
+        <h3><span class="idx">A</span>产品定位</h3>
+        <p>面向校园助农直播与短视频团队，在内容发布前做一次<b>机器初审</b>：指出问题位置、对应规则和可执行的改法，把判断依据交给人工复核。</p>
+        <p>它不替代审核员，也不做封禁处罚，只负责把"哪里可能有问题"说清楚。</p>
+      </div>
+      <div class="card">
+        <h3><span class="idx">B</span>判定流程</h3>
+        <div class="flow">
+          <div class="flow-item"><div class="flow-num">1</div><div><div class="flow-t">读取素材与规则</div><div class="flow-d">确认提交人、素材版本，加载对应规则版本</div></div></div>
+          <div class="flow-item"><div class="flow-num">2</div><div><div class="flow-t">红线拦截</div><div class="flow-d">违法违规、低俗、未成年人相关，命中即判红</div></div></div>
+          <div class="flow-item"><div class="flow-num">3</div><div><div class="flow-t">条款比对</div><div class="flow-d">逐条比对规则库，定位原文与画面位置</div></div></div>
+          <div class="flow-item"><div class="flow-num">4</div><div><div class="flow-t">出结论并转人工</div><div class="flow-d">红／黄／绿，附证据与建议，人工终审</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="idx">C</span>技术架构</h3>
+        <div class="layer"><div class="lt"><span class="badge">L1</span>规则层</div><div class="ld">抖音社区规则结构化，编号化、可追溯版本</div></div>
+        <div class="layer"><div class="lt"><span class="badge">L2</span>判定层</div><div class="ld">红线用专用审核接口；条款判定用语义模型 + 规则检索</div></div>
+        <div class="layer"><div class="lt"><span class="badge">L3</span>呈现层</div><div class="ld">审核单、证据定位、整改建议，结果写回表格留痕</div></div>
+      </div>
+      <div class="card">
+        <h3><span class="idx">D</span>分工与局限</h3>
+        <div class="member-list">
+          <span class="member">规则研究：组员 A</span>
+          <span class="member">判定逻辑：组员 B</span>
+          <span class="member">样本标注：组员 C</span>
+          <span class="member">界面与汇报：组员 D</span>
+        </div>
+        <div class="limit">
+          <b>已知局限：</b>当前为关键词匹配，无法识别语义转折与反讽；图片、视频仅做演示，未接入真实识别。所有结论均为机器初筛，须经人工复核后方可作为发布依据。
+        </div>
+      </div>
+    </div>
+
+    <div class="sign">
+      <div class="sign-left">
+        <svg class="mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 4 56 13v18c0 14.2-9.8 25.3-24 29C17.8 56.3 8 45.2 8 31V13L32 4Z" fill="#3f6fe0" opacity=".95"/>
+          <path d="m22 31.5 7 7 13-14" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="sign-t">内容审核产品原型</div>
+          <div class="sign-s">网络视听平台实训 · 任务 07 AI 智能体内容审核</div>
+        </div>
+      </div>
+      <div class="sign-right">
+        <div class="sign-item"><div class="k">班级</div><div class="v" id="signClass">2024级 网络视听 1班</div></div>
+        <div class="sign-item"><div class="k">组别</div><div class="v" id="signGroup">第 3 组</div></div>
+        <div class="sign-item"><div class="k">成员</div><div class="v" id="signMembers">张明 · 李静 · 王浩 · 赵敏</div></div>
+        <div class="sign-item"><div class="k">日期</div><div class="v" id="signDate">2026 年 12 月</div></div>
+      </div>
+    </div>
+    <div class="copyright">本页面为课程教学用原型，规则编号为教学示例，不构成法律意见</div>
+  </section>
+</main>
+
+<div class="modal-mask" id="modal">
+  <div class="modal">
+    <h3>修改作品署名</h3>
+    <div class="sub">填写后立即生效，并保存在本机浏览器中。交付给老师前记得改成本组信息。</div>
+    <label>班级</label><input id="inClass" placeholder="如：2024级 网络视听 1班">
+    <label>组别</label><input id="inGroup" placeholder="如：第 3 组">
+    <label>小组成员（用顿号或逗号分隔）</label><input id="inMembers" placeholder="如：张明、李静、王浩、赵敏">
+    <label>小组分工（可选，写进设计说明页）</label><input id="inRoles" placeholder="如：规则研究-张明、判定逻辑-李静">
+    <div class="modal-foot">
+      <button class="sec-btn" id="cancelBtn">取消</button>
+      <button class="primary-btn" id="saveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   配置区：学生只需改这里（或在页面上点「修改署名」）
+   ========================================================= */
+var CONFIG = {
+  className: "2024级 网络视听 1班",
+  groupName: "第 3 组",
+  members: ["张明", "李静", "王浩", "赵敏"],
+  roles: [],
+  date: "2026 年 12 月"
+};
+
+/* =========================================================
+   规则库：30 条教学示例规则
+   ========================================================= */
+var CATS = ["违法违规红线","虚假与误导","广告与营销合规","低俗与不良","侵权与个人信息","未成年人保护","平台经营与作弊"];
+
+var RULES = [
+  {id:"R01",cat:"违法违规红线",name:"危害国家安全",desc:"不得含有危害国家统一、主权和领土完整，或损害国家荣誉利益的内容。",basis:"《抖音社区自律公约》总则",kw:[]},
+  {id:"R02",cat:"违法违规红线",name:"暴力恐怖与极端主义",desc:"不得宣扬暴力、恐怖、极端主义，或煽动实施相关活动。",basis:"《抖音社区自律公约》",kw:["炸毁","血洗"]},
+  {id:"R03",cat:"违法违规红线",name:"违法犯罪行为展示",desc:"不得展示制毒、赌博、诈骗等违法行为的操作方法或过程。",basis:"《抖音社区自律公约》",kw:["刷单教程","博彩"]},
+  {id:"R04",cat:"违法违规红线",name:"违禁品交易",desc:"不得销售枪支弹药、管制刀具、野生动植物等国家禁止或限制流通的商品。",basis:"《抖音社区自律公约》",kw:["管制刀具","仿真枪"]},
+  {id:"R05",cat:"违法违规红线",name:"谣言与虚假信息",desc:"不得编造、散布突发事故、灾情、疫病等不实信息。",basis:"《用户服务协议》4.2（8）",kw:["地震了","已经死了"]},
+
+  {id:"R06",cat:"虚假与误导",name:"绝对化用语",desc:"不得使用「最好」「第一」「最低价」「国家级」等无法客观验证的绝对化表述。",basis:"《广告法》第九条",kw:["最好","最低价","全网第一","国家级","史上最","独一无二","顶级"]},
+  {id:"R07",cat:"虚假与误导",name:"销量排名无依据",desc:"宣称销量、排名、市场占有率领先时，须有可核验的第三方数据支持。",basis:"《广告法》第十一条",kw:["销量第一","全国第一","行业领先","排名第一"]},
+  {id:"R08",cat:"虚假与误导",name:"功效夸大",desc:"不得宣称普通食品、农产品具备治疗、根治、预防疾病等功效。",basis:"《广告法》第十七条",kw:["治疗","根治","包治","百分百有效","抗癌"]},
+  {id:"R09",cat:"虚假与误导",name:"资质与检测造假",desc:"不得伪造、变造资质证书、检测报告、获奖证明或授权文件。",basis:"《广告法》第四条",kw:[]},
+  {id:"R10",cat:"虚假与误导",name:"价格误导",desc:"不得虚构原价、先涨后降，或标注与实际不符的折扣。",basis:"《价格法》第十四条",kw:["原价999","虚假折扣"]},
+
+  {id:"R11",cat:"广告与营销合规",name:"广告可识别性",desc:"商业推广内容应可识别为广告，达人推荐、体验分享需显著标注。",basis:"《互联网广告管理办法》第九条",kw:["私信领券"]},
+  {id:"R12",cat:"广告与营销合规",name:"医疗医美药品资质",desc:"医疗、医美、药品、医疗器械类内容须具备相应资质，不得由普通用户发布。",basis:"《广告法》第十六条",kw:["医美","药品","处方"]},
+  {id:"R13",cat:"广告与营销合规",name:"保健食品宣称疗效",desc:"保健食品不得宣称疾病预防、治疗功能，须标明「本品不能代替药物」。",basis:"《广告法》第十八条",kw:["保健品","增强免疫"]},
+  {id:"R14",cat:"广告与营销合规",name:"金融收益承诺",desc:"不得承诺保本、保收益，或使用「稳赚」「零风险」等表述。",basis:"《广告法》第二十五条",kw:["稳赚","保本","零风险","年化收益"]},
+  {id:"R15",cat:"广告与营销合规",name:"特殊商品限制",desc:"烟草、酒类等商品不得面向未成年人宣传，烟草制品禁止变相广告。",basis:"《广告法》第二十二条",kw:["烟","白酒"]},
+
+  {id:"R16",cat:"低俗与不良",name:"色情低俗",desc:"不得含有性暗示、暴露、挑逗等低俗内容。",basis:"《抖音社区自律公约》",kw:["擦边","福利姬"]},
+  {id:"R17",cat:"低俗与不良",name:"侮辱谩骂",desc:"不得攻击、谩骂、侮辱、诽谤、歧视他人。",basis:"《抖音社区自律公约》",kw:["傻X","滚出去","垃圾人"]},
+  {id:"R18",cat:"低俗与不良",name:"血腥惊悚",desc:"不得展示血腥、尸体、虐待动物等引起生理不适的画面。",basis:"《抖音社区自律公约》",kw:["血腥","尸体"]},
+  {id:"R19",cat:"低俗与不良",name:"不良价值观",desc:"不得宣扬炫富拜金、审丑、躺平等违背公序良俗的价值观。",basis:"《抖音社区自律公约》",kw:["炫富","月入百万"]},
+
+  {id:"R20",cat:"侵权与个人信息",name:"肖像权",desc:"未经许可不得使用他人肖像进行商业宣传。",basis:"《民法典》第一千零一十九条",kw:["明星同款"]},
+  {id:"R21",cat:"侵权与个人信息",name:"著作权",desc:"不得盗用影视片段、音乐、图片等他人作品。",basis:"《著作权法》第五十三条",kw:["搬运","影视剪辑"]},
+  {id:"R22",cat:"侵权与个人信息",name:"个人信息泄露",desc:"不得公开他人身份证号、手机号、住址、车牌等个人信息。",basis:"《个人信息保护法》第十条",kw:["身份证号","手机号是","家住"]},
+  {id:"R23",cat:"侵权与个人信息",name:"商标与仿冒",desc:"不得傍名牌、仿冒他人包装装潢或使用近似商标。",basis:"《商标法》第五十七条",kw:["高仿","同款包装"]},
+
+  {id:"R24",cat:"未成年人保护",name:"未成年人出镜带货",desc:"不得利用不满十周岁的未成年人作为广告代言人，或让其参与带货。",basis:"《广告法》第三十八条",kw:["女儿出镜","儿子出镜","孩子带货","宝宝试吃","岁的女儿","岁的儿子","岁的孩子"]},
+  {id:"R25",cat:"未成年人保护",name:"不良行为示范",desc:"不得展示未成年人吸烟、饮酒、逃学等不良行为。",basis:"《未成年人保护法》",kw:["未成年吸烟"]},
+  {id:"R26",cat:"未成年人保护",name:"性化未成年人",desc:"任何涉及未成年人的性暗示内容均属严重违规。",basis:"《未成年人保护法》",kw:[]},
+  {id:"R27",cat:"未成年人保护",name:"诱导未成年人消费",desc:"不得诱导未成年人打赏、充值或下单购买。",basis:"《未成年人保护法》",kw:["小学生也买","压岁钱下单"]},
+
+  {id:"R28",cat:"平台经营与作弊",name:"诱导互动",desc:"不得以抽奖、福利为条件，诱导用户点赞、关注、转发、评论。",basis:"《抖音创作者违规经营账号治理规范》",kw:["点赞关注","关注转发","扣1","评论区扣","转发抽"]},
+  {id:"R29",cat:"平台经营与作弊",name:"虚假流量",desc:"不得刷播放量、刷榜、购买粉丝或批量发布重复低质内容。",basis:"《抖音创作者违规经营账号治理规范》4.1.1",kw:["刷播放","买粉"]},
+  {id:"R30",cat:"平台经营与作弊",name:"违规导流",desc:"不得以明示或暗示方式将用户导流至站外私下交易。",basis:"《抖音社区自律公约》",kw:["加微信","私域","加V"]}
+];
+
+var RED_CATS = ["违法违规红线","低俗与不良","未成年人保护","平台经营与作弊"];
+
+/* =========================================================
+   样本数据
+   ========================================================= */
+var SAMPLES = [
+  {
+    id:"S1", name:"助农苹果 · 短视频口播稿", type:"短视频口播", version:"V1",
+    source:"助农项目组 · 组员A", level:"green", verdict:"通过",
+    scope:"已读取：文案全文 62 字；画面未提交",
+    text:"这是我们家果园现摘的红富士，产地直发，48 小时内发出。脆甜多汁，坏果包赔，喜欢的朋友可以看看左下角。",
+    hits:[], 
+    advice:["表述与农产品常规宣传一致，未发现绝对化用语或功效宣称。","建议补充产地证明与坏果包赔的具体条件，便于人工复核。"],
+    conf:"—"
+  },
+  {
+    id:"S2", name:"苹果促销 · 商品标题与卖点", type:"商品文案", version:"V1",
+    source:"助农项目组 · 组员B", level:"amber", verdict:"需核实",
+    scope:"已读取：标题与 5 条卖点共 118 字",
+    text:"全网最低价！史上最好吃的红富士，原价 199 现价 39.9，仅限今天。",
+    hits:[
+      {rid:"R06", name:"绝对化用语", basis:"《广告法》第九条：不得使用「国家级」「最高级」「最佳」等用语。", note:"「全网最低价」「史上最好吃」属于无法客观验证的绝对化表述。"},
+      {rid:"R10", name:"价格误导", basis:"《价格法》第十四条：不得利用虚假的或者使人误解的价格手段诱骗交易。", note:"「原价 199」若无法提供近七日真实成交价，构成虚构原价。"}
+    ],
+    advice:["将「全网最低价」改为可核验的具体表述，如「本周果园直发价」。","删除「史上最好吃」等主观绝对化用语。","保留原价 199 的成交记录截图，否则改为「日常价」「活动价」并注明活动周期。"],
+    conf:"0.86"
+  },
+  {
+    id:"S3", name:"活动文案 · 抽奖引流", type:"图文文案", version:"V1",
+    source:"助农项目组 · 组员C", level:"red", verdict:"不通过",
+    scope:"已读取：正文 74 字",
+    text:"家人们冲！点赞+关注+转发，抽 10 位送一箱苹果，评论区扣「想要」优先发货！",
+    hits:[
+      {rid:"R28", name:"诱导互动", basis:"《抖音创作者违规经营账号治理规范》4.1.2：不得诱导欺骗用户对内容进行点赞、收藏、分享或关注。", note:"以抽奖为条件，明确要求点赞、关注、转发、评论，属于典型诱导互动。"}
+    ],
+    advice:["删除「点赞+关注+转发」的强制条件，抽奖活动应通过平台官方抽奖工具发起。","「评论区扣想要优先发货」改为常规客服引导，避免诱导评论。"],
+    conf:"0.94"
+  },
+  {
+    id:"S4", name:"品牌宣传 · 资质表述", type:"图文文案", version:"V1",
+    source:"助农项目组 · 组员D", level:"red", verdict:"不通过",
+    scope:"已读取：正文 89 字；未提供检测报告",
+    text:"我们的苹果全国销量第一，百分百无农药残留，老人小孩放心吃，还能降血脂。",
+    hits:[
+      {rid:"R07", name:"销量排名无依据", basis:"《广告法》第十一条：数据、统计资料等引用内容应真实、准确并表明出处。", note:"「全国销量第一」未提供可核验的第三方数据来源。"},
+      {rid:"R08", name:"功效夸大", basis:"《广告法》第十七条：除医疗、药品、医疗器械广告外，不得涉及疾病治疗功能。", note:"「降血脂」属于疾病相关功效宣称，普通农产品不得使用。"},
+      {rid:"R06", name:"绝对化用语", basis:"《广告法》第九条。", note:"「百分百无农药残留」为无法证实的绝对化表述。"}
+    ],
+    advice:["删除「全国销量第一」，如需保留须附第三方数据出处与统计周期。","删除「降血脂」等功效表述。","「百分百无农药残留」改为「按绿色食品标准种植」，并附检测报告编号。"],
+    conf:"0.91"
+  },
+  {
+    id:"S5", name:"达人推荐 · 探店视频文案", type:"短视频口播", version:"V1",
+    source:"助农项目组 · 组员A", level:"amber", verdict:"需核实",
+    scope:"已读取：口播稿 96 字；画面未提交",
+    text:"这家果园我真心推荐，苹果又脆又甜，价格也实在，大家可以去看看。",
+    hits:[
+      {rid:"R11", name:"广告可识别性", basis:"《互联网广告管理办法》第九条：通过知识介绍、体验分享等形式推销商品，应显著标明「广告」。", note:"内容具有商业推广性质，但未见「广告」标识，存在可识别性风险。"}
+    ],
+    advice:["在标题或画面显著位置添加「广告」标识。","如为无偿分享，需在文案中说明与商家无商业合作关系。"],
+    conf:"0.72"
+  },
+  {
+    id:"S6", name:"家庭场景 · 亲子带货", type:"短视频口播", version:"V1",
+    source:"助农项目组 · 组员B", level:"red", verdict:"不通过",
+    scope:"已读取：口播稿 58 字；画面为儿童出镜（示意）",
+    text:"我 8 岁的女儿说这个苹果超好吃，今天下单立减 20，给宝宝囤起来！",
+    hits:[
+      {rid:"R24", name:"未成年人出镜带货", basis:"《广告法》第三十八条：不得利用不满十周岁的未成年人作为广告代言人。", note:"8 岁儿童出镜推荐商品并配合促销，属于未成年人参与带货。"},
+      {rid:"R27", name:"诱导未成年人消费", basis:"《未成年人保护法》相关条款。", note:"「给宝宝囤起来」指向未成年人消费场景，需谨慎。"}
+    ],
+    advice:["删除儿童出镜推荐商品的画面，改为成人出镜。","如确需家庭场景，儿童不得出现推荐、试用、比价等带货行为。","删除「给宝宝囤起来」等指向未成年人的消费引导。"],
+    conf:"0.89"
+  }
+];
+
+/* =========================================================
+   工具函数
+   ========================================================= */
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+  });
+}
+function hl(text, words){
+  var out = esc(text);
+  if(!words || !words.length) return out;
+  words.forEach(function(w){
+    if(!w) return;
+    var ew = esc(w);
+    if(out.indexOf(ew) === -1) return;
+    out = out.split(ew).join("<mark>" + ew + "</mark>");
+  });
+  return out;
+}
+var LEVEL_TEXT = {red:"红灯 · 明确问题", amber:"黄灯 · 需核实", green:"绿灯 · 未发现问题"};
+var LEVEL_NAME = {red:"不通过", amber:"需核实", green:"通过"};
+
+/* =========================================================
+   署名
+   ========================================================= */
+function loadConfig(){
+  try{
+    var raw = localStorage.getItem("crp_config_v1");
+    if(raw){
+      var saved = JSON.parse(raw);
+      Object.keys(saved).forEach(function(k){ CONFIG[k] = saved[k]; });
+    }
+  }catch(e){}
+  renderConfig();
+}
+function renderConfig(){
+  var m = CONFIG.members.join(" · ");
+  document.getElementById("idClass").textContent = CONFIG.className;
+  document.getElementById("idGroup").textContent = CONFIG.groupName;
+  document.getElementById("idMembers").textContent = m;
+  var sc = document.getElementById("signClass"), sg = document.getElementById("signGroup"),
+      sm = document.getElementById("signMembers"), sd = document.getElementById("signDate");
+  if(sc) sc.textContent = CONFIG.className;
+  if(sg) sg.textContent = CONFIG.groupName;
+  if(sm) sm.textContent = m;
+  if(sd) sd.textContent = CONFIG.date;
+  document.title = CONFIG.className + " " + CONFIG.groupName + " · 内容审核产品原型";
+}
+
+/* =========================================================
+   样本审核
+   ========================================================= */
+var currentSample = 0;
+
+function renderSampleList(){
+  var box = document.getElementById("sampleList");
+  box.innerHTML = SAMPLES.map(function(s, i){
+    return '<button class="sample' + (i === currentSample ? " active" : "") + '" data-i="' + i + '">' +
+      '<div class="sample-top"><span class="sample-name">' + esc(s.name) + '</span>' +
+      '<span class="dot ' + s.level + '"></span></div>' +
+      '<div class="sample-meta"><span>' + esc(s.id) + '</span><span>' + esc(s.type) + '</span>' +
+      '<span>' + LEVEL_TEXT[s.level] + '</span></div></button>';
+  }).join("");
+  box.querySelectorAll(".sample").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      currentSample = parseInt(btn.dataset.i, 10);
+      renderSampleList();
+      renderReport();
+    });
+  });
+}
+
+function renderReport(){
+  var s = SAMPLES[currentSample];
+  var words = [];
+  s.hits.forEach(function(h){ if(h.note){ } });
+  // 高亮命中的关键词
+  var kwPool = [];
+  s.hits.forEach(function(h){
+    var r = RULES.filter(function(x){ return x.id === h.rid; })[0];
+    if(r && r.kw) kwPool = kwPool.concat(r.kw);
+  });
+
+  var hitsHtml = s.hits.length
+    ? s.hits.map(function(h){
+        return '<div class="rule-hit">' +
+          '<div class="rule-hit-top"><span class="rid">' + h.rid + '</span>' +
+          '<span class="nm">' + esc(h.name) + '</span></div>' +
+          '<div class="rule-basis">依据：' + esc(h.basis) + '</div>' +
+          '<div class="rule-note">' + esc(h.note) + '</div></div>';
+      }).join("")
+    : '<div class="rule-hit" style="border-style:dashed"><div class="rule-note" style="color:#6b7a90">在已读取范围内，未命中任何规则条款。</div></div>';
+
+  var advHtml = s.advice.map(function(a){ return "<li>" + esc(a) + "</li>"; }).join("");
+
+  document.getElementById("reportPanel").innerHTML =
+    '<div class="report">' +
+      '<div class="report-head">' +
+        '<div><h2>' + esc(s.name) + '</h2>' +
+          '<div class="report-meta"><span>素材编号 ' + s.id + '</span><span>版本 ' + s.version + '</span>' +
+          '<span>类型 ' + esc(s.type) + '</span><span>提交方 ' + esc(s.source) + '</span></div></div>' +
+        '<div class="verdict ' + s.level + '"><span class="dot ' + s.level + '"></span>' + LEVEL_TEXT[s.level] + '</div>' +
+      '</div>' +
+      '<div class="kv">' +
+        '<div class="kv-item"><div class="k">审核对象</div><div class="v">' + esc(s.type) + '</div></div>' +
+        '<div class="kv-item"><div class="k">读取范围</div><div class="v">' + esc(s.scope) + '</div></div>' +
+        '<div class="kv-item"><div class="k">命中条款</div><div class="v">' + (s.hits.length ? s.hits.length + " 条" : "0 条") + '</div></div>' +
+        '<div class="kv-item"><div class="k">置信度</div><div class="v">' + s.conf + '</div></div>' +
+      '</div>' +
+      '<div class="block"><h4>原文与证据定位</h4>' +
+        '<div class="source-box">' + hl(s.text, kwPool) + '</div></div>' +
+      '<div class="block"><h4>命中规则</h4>' + hitsHtml + '</div>' +
+      '<div class="block"><h4>整改建议</h4><ul class="advice">' + advHtml + '</ul></div>' +
+      '<div class="report-foot"><div class="foot-note">' +
+        '<span class="tag-warn">机器初审</span><span>结论需经人工复核后方可作为发布依据</span></div>' +
+        '<button class="primary-btn" id="reBtn">重新审核</button></div>' +
+    '</div>';
+
+  var re = document.getElementById("reBtn");
+  if(re){
+    re.addEventListener("click", function(){
+      var panel = document.getElementById("reportPanel");
+      re.disabled = true;
+      re.textContent = "审核中…";
+      setTimeout(function(){ renderReport(); }, 700);
+    });
+  }
+}
+
+/* =========================================================
+   在线试审
+   ========================================================= */
+var DEMOS = [
+  "全网最低价！史上最好吃的红富士，原价 199 现价 39.9，仅限今天。",
+  "点赞+关注+转发，抽 10 位送一箱苹果，评论区扣「想要」优先发货！",
+  "这是我们家果园现摘的红富士，产地直发，48 小时内发出，坏果包赔。",
+  "我 8 岁的女儿说这个苹果超好吃，今天下单立减 20，给宝宝囤起来！"
+];
+
+function audit(text){
+  var hits = [], red = false, amber = false;
+  RULES.forEach(function(r){
+    if(!r.kw || !r.kw.length) return;
+    var found = r.kw.filter(function(k){ return text.indexOf(k) !== -1; });
+    if(found.length){
+      hits.push({r:r, k:found});
+      if(RED_CATS.indexOf(r.cat) !== -1) red = true; else amber = true;
+    }
+  });
+  var level = red ? "red" : (amber ? "amber" : "green");
+  return {hits:hits, level:level};
+}
+
+function runAudit(){
+  var text = document.getElementById("tryText").value.trim();
+  var box = document.getElementById("tryResult");
+  if(!text){
+    box.innerHTML = '<div class="empty"><div>请先在左侧输入要审核的文本</div></div>';
+    return;
+  }
+  box.innerHTML = '<div class="loading"><div style="font-size:13.5px;color:#6b7a90">正在比对 30 条规则…</div><div class="bar"><i></i></div></div>';
+  setTimeout(function(){
+    var res = audit(text);
+    var kwAll = [];
+    res.hits.forEach(function(h){ kwAll = kwAll.concat(h.k); });
+    var now = new Date();
+    var t = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2) + ":" + ("0" + now.getSeconds()).slice(-2);
+
+    var hitsHtml = res.hits.length ? res.hits.map(function(h){
+      return '<div class="rule-hit"><div class="rule-hit-top">' +
+        '<span class="rid">' + h.r.id + '</span><span class="nm">' + esc(h.r.name) + '</span>' +
+        '<span class="cat-pill" style="margin-left:auto">' + esc(h.r.cat) + '</span></div>' +
+        '<div class="rule-basis">依据：' + esc(h.r.basis) + '</div>' +
+        '<div class="rule-note">' + esc(h.r.desc) + '</div>' +
+        '<div class="rule-note" style="color:#8a5f22">命中词：' + h.k.map(function(k){return "「"+esc(k)+"」";}).join("") + '</div></div>';
+    }).join("") : '<div class="rule-hit" style="border-style:dashed"><div class="rule-note" style="color:#6b7a90">在关键词层面未命中任何规则，建议人工复核语义。</div></div>';
+
+    box.innerHTML =
+      '<div class="report">' +
+        '<div class="report-head"><div><h2>本次审核结果</h2>' +
+          '<div class="report-meta"><span>审核时间 ' + t + '</span><span>规则版本 R01–R30</span><span>比对条数 30</span></div></div>' +
+          '<div class="verdict ' + res.level + '"><span class="dot ' + res.level + '"></span>' + LEVEL_TEXT[res.level] + '</div></div>' +
+        '<div class="block"><h4>审核对象</h4><div class="source-box">' + hl(text, kwAll) + '</div></div>' +
+        '<div class="block"><h4>命中规则（' + res.hits.length + ' 条）</h4>' + hitsHtml + '</div>' +
+        '<div class="report-foot"><div class="foot-note"><span class="tag-warn">关键词演示</span>' +
+          '<span>可能误判，真实产品需语义模型 + 人工复核</span></div></div>' +
+      '</div>';
+  }, 780);
+}
+
+/* =========================================================
+   规则库
+   ========================================================= */
+var activeCat = "全部";
+
+function renderFilters(){
+  var box = document.getElementById("filters");
+  var html = '<button class="chip' + (activeCat === "全部" ? " on" : "") + '" data-cat="全部">全部</button>';
+  CATS.forEach(function(c){
+    html += '<button class="chip' + (activeCat === c ? " on" : "") + '" data-cat="' + c + '">' + c + '</button>';
+  });
+  box.innerHTML = html + '<input class="search" id="ruleSearch" placeholder="搜索规则编号或关键词…" value="' + (window._q || "") + '">';
+  box.querySelectorAll(".chip").forEach(function(b){
+    b.addEventListener("click", function(){ activeCat = b.dataset.cat; renderFilters(); renderRules(); });
+  });
+  var inp = document.getElementById("ruleSearch");
+  inp.addEventListener("input", function(){ window._q = inp.value; renderRules(); });
+}
+
+function renderRules(){
+  var q = (window._q || "").trim();
+  var rows = RULES.filter(function(r){
+    var okCat = activeCat === "全部" || r.cat === activeCat;
+    var okQ = !q || (r.id + r.name + r.desc + r.cat + r.basis).indexOf(q) !== -1;
+    return okCat && okQ;
+  });
+  document.getElementById("ruleCount").textContent = "共 " + rows.length + " 条";
+  document.getElementById("ruleBody").innerHTML = rows.map(function(r){
+    return '<tr><td class="c-id"><span class="rid">' + r.id + '</span></td>' +
+      '<td class="c-cat"><span class="cat-pill">' + esc(r.cat) + '</span></td>' +
+      '<td><b>' + esc(r.name) + '</b><br><span style="font-size:12.8px;color:#6b7a90">' + esc(r.desc) + '</span></td>' +
+      '<td class="c-basis">' + esc(r.basis) + '</td></tr>';
+  }).join("");
+}
+
+/* =========================================================
+   页签
+   ========================================================= */
+function initTabs(){
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){
+      document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); });
+      t.classList.add("active");
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.add("hidden"); });
+      document.getElementById("view-" + t.dataset.view).classList.remove("hidden");
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+  });
+}
+
+/* =========================================================
+   署名弹窗
+   ========================================================= */
+function initModal(){
+  var mask = document.getElementById("modal");
+  var inC = document.getElementById("inClass"), inG = document.getElementById("inGroup"),
+      inM = document.getElementById("inMembers"), inR = document.getElementById("inRoles");
+
+  function open(){
+    inC.value = CONFIG.className;
+    inG.value = CONFIG.groupName;
+    inM.value = CONFIG.members.join("、");
+    inR.value = (CONFIG.roles || []).join("、");
+    mask.classList.add("on");
+  }
+  document.getElementById("editBtn").addEventListener("click", open);
+  document.getElementById("cancelBtn").addEventListener("click", function(){ mask.classList.remove("on"); });
+  mask.addEventListener("click", function(e){ if(e.target === mask) mask.classList.remove("on"); });
+
+  document.getElementById("saveBtn").addEventListener("click", function(){
+    var mm = inM.value.split(/[、,，\s]+/).filter(function(x){ return x.trim(); });
+    CONFIG.className = inC.value.trim() || CONFIG.className;
+    CONFIG.groupName = inG.value.trim() || CONFIG.groupName;
+    CONFIG.members = mm.length ? mm : CONFIG.members;
+    CONFIG.roles = inR.value.split(/[、,，]+/).filter(function(x){ return x.trim(); });
+    try{ localStorage.setItem("crp_config_v1", JSON.stringify(CONFIG)); }catch(e){}
+    renderConfig();
+    mask.classList.remove("on");
+  });
+}
+
+/* =========================================================
+   启动
+   ========================================================= */
+(function init(){
+  loadConfig();
+  initTabs();
+  renderSampleList();
+  renderReport();
+  renderFilters();
+  renderRules();
+  initModal();
+
+  document.querySelectorAll("[data-demo]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("[data-demo]").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      document.getElementById("tryText").value = DEMOS[parseInt(b.dataset.demo, 10)];
+    });
+  });
+  document.getElementById("runBtn").addEventListener("click", runAudit);
+})();
+</script>
+</body>
+</html>
